@@ -1,0 +1,37 @@
+{
+  "version": 2,
+  "project": "game",
+  "required": [
+    "simulation"
+  ],
+  "requirements": [
+    {
+      "id": "GAME-01",
+      "statement": "Damage cannot reduce health below zero."
+    }
+  ],
+  "bindings": [
+    {
+      "requirement": "GAME-01",
+      "file": "health.js",
+      "ref": "applyDamage"
+    }
+  ],
+  "verification": [
+    {
+      "id": "V1",
+      "requirements": [
+        "GAME-01"
+      ],
+      "mode": "simulation",
+      "command": [
+        "node",
+        "verify.cjs"
+      ],
+      "inputs": [
+        "verify.cjs",
+        "package.json"
+      ]
+    }
+  ]
+}

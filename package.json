@@ -1,10 +1,10 @@
 {
   "name": "@fingerskier/spec",
   "license": "Apache-2.0",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "bin": { "spec": "./spec.js" },
-  "files": ["spec.js", "SKILL.md"],
+  "files": ["spec.js", "SKILL.md", "lib", "standard"],
   "engines": { "node": ">=20" },
   "scripts": { "test": "node --test" },
   "repository": "github:fingerskier/spec"

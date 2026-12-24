@@ -1,20 +1,35 @@
 {
-  "version": 1,
+  "version": 2,
+  "project": "spec",
   "required": ["test"],
+  "inputs": ["fixture.js", "lib/model.js", "lib/runner.js", "package.json", "spec.js", "standard/evidence.schema.json", "standard/manifest.schema.json"],
   "requirements": [
-    {
-      "id": "INIT-01",
-      "statement": "Initialization preserves existing manifests and agent skills.",
-      "specification": {"format": "inline"},
-      "implementation": ["spec.js"],
-      "checks": [{"mode":"test","command":["node","--test","init.test.js"]}]
-    },
-    {
-      "id": "AUDIT-01",
-      "statement": "Static inspection never launches checks. Verification reports failed checks and rejects malformed manifests before execution.",
-      "specification": {"format": "inline"},
-      "implementation": ["spec.js"],
-      "checks": [{"mode":"test","command":["node","--test","audit.test.js"]}]
-    }
+    {"id": "INIT-01", "statement": "Init preserves custom manifests and skills."},
+    {"id": "AUDIT-01", "statement": "Static inspection never launches checks. Malformed legacy input cannot launch checks."},
+    {"id": "MODEL-01", "statement": "Invalid references and cycles prevent execution. Shared checks run once and changed inputs invalidate evidence."},
+    {"id": "IMPACT-01", "statement": "Git changes select affected requirements and transitive dependents.", "dependsOn": ["MODEL-01"]},
+    {"id": "PORTABLE-01", "statement": "The same CLI verifies physical, HTTP and game examples without domain-specific branches.", "dependsOn": ["MODEL-01"]}
+  ],
+  "bindings": [
+    {"requirement": "INIT-01", "file": "spec.js"},
+    {"requirement": "INIT-01", "file": "SKILL.md"},
+    {"requirement": "AUDIT-01", "file": "lib/model.js"},
+    {"requirement": "AUDIT-01", "file": "lib/runner.js"},
+    {"requirement": "MODEL-01", "file": "lib/model.js"},
+    {"requirement": "MODEL-01", "file": "lib/runner.js"},
+    {"requirement": "MODEL-01", "file": "standard/manifest.schema.json"},
+    {"requirement": "MODEL-01", "file": "standard/evidence.schema.json"},
+    {"requirement": "IMPACT-01", "file": "lib/runner.js"},
+    {"requirement": "IMPACT-01", "file": "spec.js"},
+    {"requirement": "PORTABLE-01", "file": "spec.js"},
+    {"requirement": "PORTABLE-01", "file": "lib/runner.js"},
+    {"requirement": "PORTABLE-01", "file": "lib/model.js"}
+  ],
+  "verification": [
+    {"id": "test-init", "requirements": ["INIT-01"], "mode": "test", "command": ["node", "--test", "init.test.js"], "inputs": ["init.test.js"]},
+    {"id": "test-audit", "requirements": ["AUDIT-01"], "mode": "test", "command": ["node", "--test", "audit.test.js"], "inputs": ["audit.test.js"]},
+    {"id": "test-model", "requirements": ["MODEL-01"], "mode": "test", "command": ["node", "--test", "model.test.js"], "inputs": ["model.test.js"]},
+    {"id": "test-impact", "requirements": ["IMPACT-01"], "mode": "test", "command": ["node", "--test", "impact.test.js"], "inputs": ["impact.test.js"]},
+    {"id": "test-examples", "requirements": ["PORTABLE-01"], "mode": "test", "command": ["node", "--test", "examples.test.js"], "inputs": ["examples.test.js", "examples/game/health.js", "examples/game/package.json", "examples/game/spec/manifest.json", "examples/game/verify.cjs", "examples/hardware/output-mV.txt", "examples/hardware/spec/manifest.json", "examples/hardware/verify.cjs", "examples/server/package.json", "examples/server/server.js", "examples/server/spec/manifest.json", "examples/server/verify.cjs"]}
   ]
 }

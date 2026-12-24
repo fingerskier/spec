@@ -5,7 +5,7 @@ const path='spec/manifest.json'
 test('gaps and evidence are distinct',t=>{
   const {run,read,write,exists}=fixture(t)
   run('init')
-  const m=JSON.parse(read(path))
+  const m={version:1,required:['test'],requirements:[{id:'R',statement:'Legacy',specification:{format:'inline'},implementation:[],checks:[]}]}
   const r=m.requirements[0]
   const save=()=>write(path,JSON.stringify(m))
   const audit=(action,status)=>{

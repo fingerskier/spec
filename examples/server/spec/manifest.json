@@ -1,0 +1,37 @@
+{
+  "version": 2,
+  "project": "server",
+  "required": [
+    "contract"
+  ],
+  "requirements": [
+    {
+      "id": "HTTP-01",
+      "statement": "The health route returns HTTP 200."
+    }
+  ],
+  "bindings": [
+    {
+      "requirement": "HTTP-01",
+      "file": "server.js",
+      "ref": "GET /health"
+    }
+  ],
+  "verification": [
+    {
+      "id": "V1",
+      "requirements": [
+        "HTTP-01"
+      ],
+      "mode": "contract",
+      "command": [
+        "node",
+        "verify.cjs"
+      ],
+      "inputs": [
+        "verify.cjs",
+        "package.json"
+      ]
+    }
+  ]
+}

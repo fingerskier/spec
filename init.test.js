@@ -8,7 +8,7 @@ test('skill is optional and init preserves edits',t=>{
   assert.ok(!exists(skill))
   write('spec/manifest.json','custom')
   assert.equal(run('init','--skill').status,0)
-  assert.match(read(skill),/spec gaps/)
+  assert.match(read(skill),/spec check/)
   write(skill,'local')
   assert.equal(run('init','--skill').status,0)
   assert.equal(read(skill),'local')

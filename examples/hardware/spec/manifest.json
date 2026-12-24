@@ -1,0 +1,37 @@
+{
+  "version": 2,
+  "project": "hardware",
+  "required": [
+    "bench"
+  ],
+  "requirements": [
+    {
+      "id": "PCB-01",
+      "statement": "Measured output stays between 4.75 and 5.25 V."
+    }
+  ],
+  "bindings": [
+    {
+      "requirement": "PCB-01",
+      "ref": "board:PSU-1/TP3",
+      "revision": "B"
+    }
+  ],
+  "verification": [
+    {
+      "id": "V1",
+      "requirements": [
+        "PCB-01"
+      ],
+      "mode": "bench",
+      "command": [
+        "node",
+        "verify.cjs"
+      ],
+      "inputs": [
+        "verify.cjs",
+        "output-mV.txt"
+      ]
+    }
+  ]
+}

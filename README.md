@@ -1,77 +1,81 @@
 # spec
-Runnable project specifications.
 
+Runnable project specifications. Link a claim to what implements it and to
+the checks that produce evidence. The same CLI can review a circuit board,
+an HTTP service, or a game.
 
-Connect behavioral requirements to code and executable checks. A project chooses
-its specification formats and verification methods. Agents and CI get the same
-commands and exit codes across projects.
+## Start in your project root
 
-## Start in a project root
-
-With Node 20+ and Git installed, run
+With Node 20+ and Git, run
 
 ```sh
 npx github:fingerskier/spec init --skill
-npx github:fingerskier/spec gaps --json
+npx github:fingerskier/spec check
 ```
 
-Omit `--skill` to create only `spec/manifest.json`. The optional skill lives in
-`.agents/skills/spec/SKILL.md`. Repeating init preserves existing files.
-The starter intentionally exits 1 on inspection. Replace the example statement,
-bind its implementation and add a real check. Review commands before running
+The starter has one intentionally unbound requirement. Replace the statement
+and supply a binding and verifier in `spec/manifest.json`. Omit `--skill` to skip
+`.agents/skills/spec/SKILL.md`. Init preserves existing files. Ignore `.spec/`
+in version control. For CI, pin a reviewed commit and install its CLI locally.
 
-```sh
-npx github:fingerskier/spec verify --json
-```
+## One manifest, three relationships
 
-Pin the GitHub dependency to a reviewed commit in CI. For local development
-run `npm test` and `node spec.js verify` here. The [project manifest](spec/manifest.json)
-maps two CLI behaviors to their integration tests.
-
-## Manifest v1
-
-Example for a Rust project with an external model
+This [hardware example](examples/hardware) checks a saved bench reading.
+The included sample is synthetic. The command never drives equipment.
 
 ```json
 {
-  "version": 1,
-  "required": ["test"],
-  "requirements": [{
-    "id": "QUEUE-01",
-    "statement": "Replaying an acknowledged message never delivers it twice.",
-    "specification": {"format": "quint", "file": "spec/queue.qnt"},
-    "implementation": ["src/queue.rs"],
-    "additional": ["model"],
-    "checks": [
-      {"mode": "test", "command": ["cargo", "test", "--test", "replay"]},
-      {"mode": "model", "command": ["quint", "verify", "spec/queue.qnt"]}
-    ]
-  }]
+  "version": 2,
+  "project": "hardware",
+  "required": ["bench"],
+  "requirements": [
+    {"id": "PCB-01", "statement": "Measured output stays between 4.75 and 5.25 V."}
+  ],
+  "bindings": [
+    {"requirement": "PCB-01", "ref": "board:PSU-1/TP3", "revision": "B"}
+  ],
+  "verification": [
+    {"id": "V1", "requirements": ["PCB-01"], "mode": "bench",
+     "command": ["node", "verify.cjs"], "inputs": ["verify.cjs", "output-mV.txt"]}
+  ]
 }
 ```
 
-Use `{"format":"inline"}` when the statement itself is the specification.
-Other format names require a file. Paths are relative to the project root.
-Each unique ID inherits every project-wide required mode and may add more.
-Mode names are project-defined. Supply at least one command per required mode.
-All declared checks run, including extras. Use a wrapper executable for complex
-workflows. Ensure your runner fails when it selects no tests.
+Try the [HTTP contract](examples/server), [game simulation](examples/game)
+or [spec's own manifest](spec/manifest.json). From a checkout run
+`cd examples/hardware` then `node ../../spec.js verify`.
 
-| Command | Behavior |
+## Commands
+
+Use `node spec.js` in this checkout or replace `spec` below with
+`npx github:fingerskier/spec`. Only verify and impact with --verify run adapters.
+
+| Command | Purpose |
 | --- | --- |
-| `gaps` | Validate structure, check file existence and required modes. Checks stay unrun. |
-| `verify` | Perform inspection and execute declared checks sequentially, even with binding gaps. |
+| `spec init --skill` | Create the manifest and optional agent instructions |
+| `spec check` | Validate the graph, input paths, bindings and required modes |
+| `spec inspect PCB-01 --dependencies` | Trace a claim and its prerequisites |
+| `spec verify [ID] [--mode bench]` | Run matching checks once each and record results |
+| `spec impact --diff main [--verify]` | Find affected claims and optionally run their checks |
+| `spec report` | Summarize gaps and current evidence. Bare `spec` does the same |
 
-Both accept `--json`. Exit 0 means no gaps for that action, 1 means gaps or
-failed checks, and 2 means malformed input or CLI error. Empty requirements
-produce a gap. A malformed manifest prevents any checks from launching.
+Use `--json` on any read or verify command. Report also accepts
+`--format mermaid` for the graph. Check with `--strict` requires passing
+evidence like report. Exit 0 means the selected operation succeeded, 1 means
+gaps or failures, and 2 means invalid input or an operational error.
+Filtered verification applies evidence checks only to selected modes and IDs.
+Use the full report before claiming project coverage.
 
-**Trust boundary.** Verify runs repository commands with your permissions and
-environment, without a shell or sandbox. Review them first. Each invocation
-uses a 120-second timeout and Node's default output buffer. Failed checks
-include up to 3,000 trailing characters of diagnostics. Review before sharing.
+**Review commands before running them.** Adapters inherit process permissions,
+environment and access to connected equipment. Evidence is a local cache.
+For protected decisions run trusted checks afresh in an isolated environment.
 
-File bindings establish traceability only. The CLI doesn't interpret external
-models, discover omitted requirements or establish that a test covers a claim.
-A zero exit code records a successful command. Proof strength depends on the
-selected verifier, specification and assumptions.
+## Design and development
+
+- [Standard and migration](standard/README.md)
+- [Executable adapter protocol](standard/adapters.md)
+- [Manifest schema](standard/manifest.schema.json) and [evidence schema](standard/evidence.schema.json)
+
+Run `npm test` for integration tests. CI uses the CLI itself to check, verify
+and report on the repository. A self-check can catch regressions, but a bug in
+the runner could misreport its own results. Run the tests independently too.
