@@ -2,7 +2,7 @@
 
 Runnable project specifications. Link a claim to what implements it and to
 the checks that produce evidence. The same CLI can review a circuit board,
-an HTTP service, or a game.
+an HTTP service, or a game...or anything else.
 
 ## Start in your project root
 
