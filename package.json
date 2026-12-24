@@ -6,7 +6,7 @@
   "version": "0.2.0",
   "type": "module",
   "bin": { "spec": "spec.js" },
-  "files": ["spec.js", "SKILL.md", "lib", "standard"],
+  "files": ["spec.js", "SKILL.md", "existing.md", "lib", "standard"],
   "engines": { "node": ">=20" },
   "scripts": { "test": "node --test" },
   "repository": {

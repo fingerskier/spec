@@ -2,6 +2,9 @@
 
 `spec` codifies the link between what must be true and how it's verified.
 
+[How to adopt `spec` in an existing or legacy project](existing.md) includes
+copyable agent prompts for finding requirements and closing verification gaps.
+
 ## Start in your project root
 
 With Node.js 20+ and npm, run these commands from your project root.
