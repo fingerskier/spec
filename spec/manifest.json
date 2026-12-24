@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "required": ["test"],
+  "requirements": [
+    {
+      "id": "INIT-01",
+      "statement": "Initialization preserves existing manifests and agent skills.",
+      "specification": {"format": "inline"},
+      "implementation": ["spec.js"],
+      "checks": [{"mode":"test","command":["node","--test","init.test.js"]}]
+    },
+    {
+      "id": "AUDIT-01",
+      "statement": "Static inspection never launches checks. Verification reports failed checks and rejects malformed manifests before execution.",
+      "specification": {"format": "inline"},
+      "implementation": ["spec.js"],
+      "checks": [{"mode":"test","command":["node","--test","audit.test.js"]}]
+    }
+  ]
+}
