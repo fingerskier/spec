@@ -13,3 +13,19 @@ for (const project of ['hardware','server','game']) test(project,t=>{
     assert.equal(run('verify').status,1)
   }
 })
+
+test('an editorial check needs only a manifest and a command',t=>{
+  const {run,write}=fixture(t)
+  run('init')
+  write('spec/manifest.json',JSON.stringify({
+    version:2, project:'memo', required:['editorial'],
+    requirements:[{id:'DECISION',statement:'The memo has a Decision heading.'}],
+    bindings:[{requirement:'DECISION',file:'memo.md'}],
+    verification:[{id:'heading',requirements:['DECISION'],mode:'editorial',
+      command:[process.execPath,'-e',"require('assert').ok(require('fs').readFileSync('memo.md','utf8').split('\\n').includes('## Decision'))"]}]
+  }))
+  write('memo.md','# Memo')
+  assert.equal(run('verify').status,1)
+  write('memo.md','# Memo\n## Decision')
+  assert.equal(run('verify').status,0)
+})

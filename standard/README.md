@@ -59,3 +59,19 @@ additional list. Move specification.format and specification.file to format
 and source. Turn implementation paths into binding rows and checks into
 verification rows with stable IDs and a requirements array. Set project and
 version 2. Declare verifier inputs explicitly before relying on freshness.
+
+## Changes during verification
+
+The runner fingerprints inputs immediately before and after each check.
+A check that changes its own inputs cannot pass. Later checks use the contents
+they actually start with. A final comparison marks earlier results stale if
+their inputs have since changed. A manifest change during a check stops the run.
+These comparisons cannot detect a temporary change reverted between samples.
+The revised fingerprint invalidates older local evidence once. Run a full
+verification to refresh it.
+
+When a shared check's inputs change, impact includes every requirement
+linked to that check and their transitive dependents. A rename includes
+both the removed and added paths. Coverage is evaluated per requirement.
+A prerequisite's failed check affects its own coverage, while edits to its
+bound files also invalidate dependent evidence.

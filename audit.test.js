@@ -24,6 +24,10 @@ test('gaps and evidence are distinct',t=>{
   write('model.qnt','')
   r.checks.push({mode:'model',command:[process.execPath,'-e','process.exit(3)']})
   save()
+  for (const action of ['check','report','inspect']) {
+    const p = action==='inspect' ? run(action,'R') : run(action)
+    assert.equal(p.status,action==='report'?1:0)
+  }
   assert.equal(audit('gaps',0).requirements[0].checks[0].status,'unrun')
   assert.ok(!exists('ran'))
   m.requirements.push(r)

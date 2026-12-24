@@ -4,11 +4,15 @@
   "required": ["test"],
   "inputs": ["fixture.js", "lib/model.js", "lib/runner.js", "package.json", "spec.js", "standard/evidence.schema.json", "standard/manifest.schema.json"],
   "requirements": [
-    {"id": "INIT-01", "statement": "Init preserves custom manifests and skills."},
-    {"id": "AUDIT-01", "statement": "Static inspection never launches checks. Malformed legacy input cannot launch checks."},
-    {"id": "MODEL-01", "statement": "Invalid references and cycles prevent execution. Shared checks run once and changed inputs invalidate evidence."},
-    {"id": "IMPACT-01", "statement": "Git changes select affected requirements and transitive dependents.", "dependsOn": ["MODEL-01"]},
-    {"id": "PORTABLE-01", "statement": "The same CLI verifies physical, HTTP and game examples without domain-specific branches.", "dependsOn": ["MODEL-01"]}
+    {"id": "MODEL-01", "statement": "Malformed manifests, duplicate IDs, unknown requirement references and dependency cycles stop verification with an error before any check runs."},
+    {"id": "LINK-01", "statement": "Check reports each missing artifact binding and each project-wide or requirement-specific verification mode without a linked check.", "dependsOn": ["MODEL-01"]},
+    {"id": "TRACE-01", "statement": "Inspect shows a requirement’s bindings, direct prerequisites, linked checks and evidence status. With --dependencies it includes all transitive prerequisites.", "dependsOn": ["MODEL-01"]},
+    {"id": "VERIFY-01", "statement": "Each selected check runs once per invocation and records one outcome for all linked requirements. Missing check inputs block execution without replacing prior evidence.", "dependsOn": ["MODEL-01"]},
+    {"id": "EVIDENCE-01", "statement": "A requirement is covered exactly when its bindings and required modes are complete and all linked checks have passing evidence matching the current claims, bindings, check definitions and declared file contents.", "dependsOn": ["LINK-01", "VERIFY-01"]},
+    {"id": "INIT-01", "statement": "Init creates missing starter files and preserves existing manifests and skills on repeated runs."},
+    {"id": "AUDIT-01", "statement": "Static inspection and reporting never execute checks."},
+    {"id": "IMPACT-01", "statement": "Edits, deletions and renames of declared files select affected requirements, including those sharing invalidated checks, and transitive dependents. Manifest changes select all current requirements.", "dependsOn": ["MODEL-01"]},
+    {"id": "PORTABLE-01", "statement": "New domains require only manifests and checks, with no changes to the core.", "dependsOn": ["MODEL-01"]}
   ],
   "bindings": [
     {"requirement": "INIT-01", "file": "spec.js"},
@@ -23,12 +27,22 @@
     {"requirement": "IMPACT-01", "file": "spec.js"},
     {"requirement": "PORTABLE-01", "file": "spec.js"},
     {"requirement": "PORTABLE-01", "file": "lib/runner.js"},
-    {"requirement": "PORTABLE-01", "file": "lib/model.js"}
+    {"requirement": "PORTABLE-01", "file": "lib/model.js"},
+    {"requirement": "LINK-01", "file": "lib/runner.js"},
+    {"requirement": "TRACE-01", "file": "spec.js"},
+    {"requirement": "TRACE-01", "file": "lib/runner.js"},
+    {"requirement": "VERIFY-01", "file": "lib/runner.js"},
+    {"requirement": "EVIDENCE-01", "file": "lib/model.js"},
+    {"requirement": "EVIDENCE-01", "file": "lib/runner.js"},
+    {"requirement": "EVIDENCE-01", "file": "standard/evidence.schema.json"},
+    {"requirement": "IMPACT-01", "file": "lib/model.js"},
+    {"requirement": "AUDIT-01", "file": "spec.js"}
   ],
   "verification": [
     {"id": "test-init", "requirements": ["INIT-01"], "mode": "test", "command": ["node", "--test", "init.test.js"], "inputs": ["init.test.js"]},
-    {"id": "test-audit", "requirements": ["AUDIT-01"], "mode": "test", "command": ["node", "--test", "audit.test.js"], "inputs": ["audit.test.js"]},
-    {"id": "test-model", "requirements": ["MODEL-01"], "mode": "test", "command": ["node", "--test", "model.test.js"], "inputs": ["model.test.js"]},
+    {"id": "test-audit", "requirements": ["AUDIT-01", "MODEL-01"], "mode": "test", "command": ["node", "--test", "audit.test.js"], "inputs": ["audit.test.js"]},
+    {"id": "test-model", "requirements": ["MODEL-01", "VERIFY-01", "EVIDENCE-01"], "mode": "test", "command": ["node", "--test", "model.test.js"], "inputs": ["model.test.js"]},
+    {"id": "test-coverage", "requirements": ["LINK-01", "TRACE-01", "VERIFY-01", "EVIDENCE-01"], "mode": "test", "command": ["node", "--test", "coverage.test.js"], "inputs": ["coverage.test.js"]},
     {"id": "test-impact", "requirements": ["IMPACT-01"], "mode": "test", "command": ["node", "--test", "impact.test.js"], "inputs": ["impact.test.js"]},
     {"id": "test-examples", "requirements": ["PORTABLE-01"], "mode": "test", "command": ["node", "--test", "examples.test.js"], "inputs": ["examples.test.js", "examples/game/health.js", "examples/game/package.json", "examples/game/spec/manifest.json", "examples/game/verify.cjs", "examples/hardware/output-mV.txt", "examples/hardware/spec/manifest.json", "examples/hardware/verify.cjs", "examples/server/package.json", "examples/server/server.js", "examples/server/spec/manifest.json", "examples/server/verify.cjs"]}
   ]

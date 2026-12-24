@@ -77,3 +77,11 @@ For protected decisions run trusted checks afresh in an isolated environment.
 Run `npm test` for integration tests. CI uses the CLI itself to check, verify
 and report on the repository. A self-check can catch regressions, but a bug in
 the runner could misreport its own results. Run the tests independently too.
+
+## What coverage means
+
+A covered requirement has complete bindings, checks for every required mode,
+and current passing evidence for every linked check. This tells you which
+checks passed against the declared inputs. Review the checks themselves to
+decide whether they establish the claim. A check that always exits zero can
+still leave a false claim marked as covered.
