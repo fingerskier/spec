@@ -1,11 +1,16 @@
 {
   "name": "@fingerskier/spec",
+  "description": "spec codifies the link between what must be true and how it's verified.",
+  "keywords": ["specifications", "requirements", "traceability", "verification", "cli"],
   "license": "Apache-2.0",
   "version": "0.2.0",
   "type": "module",
-  "bin": { "spec": "./spec.js" },
+  "bin": { "spec": "spec.js" },
   "files": ["spec.js", "SKILL.md", "lib", "standard"],
   "engines": { "node": ">=20" },
   "scripts": { "test": "node --test" },
-  "repository": "github:fingerskier/spec"
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fingerskier/spec.git"
+  }
 }

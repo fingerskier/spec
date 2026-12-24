@@ -4,17 +4,26 @@
 
 ## Start in your project root
 
-With Node 20+ and Git, run
+With Node.js 20+ and npm, run these commands from your project root.
+The `impact` command also requires Git.
 
 ```sh
-npx github:fingerskier/spec init --skill
-npx github:fingerskier/spec check
+npx @fingerskier/spec init --skill
+npx @fingerskier/spec check
 ```
 
-The starter has one intentionally unbound requirement. Replace the statement
+The first check exits with code 1 because the starter has one intentionally
+unbound requirement. Replace the statement
 and supply a binding and verifier in `spec/manifest.json`. Omit `--skill` to skip
 `.agents/skills/spec/SKILL.md`. Init preserves existing files. Ignore `.spec/`
-in version control. For CI, pin a reviewed commit and install its CLI locally.
+in version control.
+
+For repeated use or CI, install a pinned version locally and commit the lockfile.
+
+```sh
+npm install --save-dev --save-exact @fingerskier/spec@0.2.0
+npx spec check
+```
 
 ## One manifest, three relationships
 
@@ -45,8 +54,9 @@ or [spec's own manifest](spec/manifest.json). From a checkout run
 
 ## Commands
 
-Use `node spec.js` in this checkout or replace `spec` below with
-`npx github:fingerskier/spec`. Only verify and impact with --verify run adapters.
+Use `npx spec` after local installation, `npx @fingerskier/spec` without
+installation, or `node spec.js` in this checkout. Only `verify` and
+`impact --verify` run adapters.
 
 | Command | Purpose |
 | --- | --- |
